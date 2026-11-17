@@ -17,7 +17,6 @@ export type RegisterPayload = {
 
 export type GoogleLoginPayload = {
   idToken: string;
-  papel?: "PACIENTE" | "GESTOR";
 };
 
 function toSession(tokens: ApiAuthTokens): Session {

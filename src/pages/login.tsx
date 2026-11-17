@@ -3,6 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import BrandLink from "@/components/common/BrandLink";
+import GoogleAuthButton from "@/components/common/GoogleAuthButton";
 import {
   adminRoutes,
   managerRoutes,
@@ -20,6 +21,17 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  function handleAuthSuccess(session: Parameters<typeof signIn>[0]) {
+    signIn(session);
+    if (session.user.role === "admin") {
+      router.push(adminRoutes.dashboard);
+    } else if (session.user.role === "functional") {
+      router.push(managerRoutes.units);
+    } else {
+      router.push(patientRoutes.profile);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
@@ -31,15 +43,7 @@ export default function LoginPage() {
         senha: password,
       });
 
-      signIn(session);
-
-      if (session.user.role === "admin") {
-        router.push(adminRoutes.dashboard);
-      } else if (session.user.role === "functional") {
-        router.push(managerRoutes.units);
-      } else {
-        router.push(patientRoutes.profile);
-      }
+      handleAuthSuccess(session);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message || "Erro ao realizar login. Verifique seus dados.");
@@ -56,12 +60,17 @@ export default function LoginPage() {
       <Head>
         <title>Web Saúde — Entrar</title>
       </Head>
-      <div className="auth-page">
+      <div className="auth-page auth-fit">
         <div className="auth-split">
           <div className="auth-art">
-            <BrandLink />
             <h2>Cuidado mais perto de você</h2>
-            <div className="illu" aria-hidden="true" />
+            <img
+              className="auth-photo"
+              src="/assets/auth-ilustracao.webp"
+              alt=""
+              width={1438}
+              height={1093}
+            />
           </div>
           <form className="card auth-card" onSubmit={handleSubmit}>
             <BrandLink />
@@ -113,7 +122,9 @@ export default function LoginPage() {
               <label className="check">
                 <input type="checkbox" /> Lembrar-me
               </label>
-              <Link href={publicRoutes.recoverPassword}>Esqueceu a senha?</Link>
+              <Link className="link" href={publicRoutes.recoverPassword}>
+                Esqueceu a senha?
+              </Link>
             </div>
             <button
               className="btn btn-primary btn-lg"
@@ -122,6 +133,14 @@ export default function LoginPage() {
             >
               {isLoading ? "Entrando..." : "Entrar"}
             </button>
+            <div className="auth-or">
+              <span>ou</span>
+            </div>
+            <GoogleAuthButton
+              onSuccess={handleAuthSuccess}
+              onError={(msg) => setError(msg)}
+              disabled={isLoading}
+            />
             <p className="center-note">
               Não tem conta?{" "}
               <Link href={publicRoutes.register}>Criar conta</Link>

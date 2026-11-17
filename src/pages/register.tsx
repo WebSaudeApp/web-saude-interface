@@ -3,6 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import BrandLink from "@/components/common/BrandLink";
+import GoogleAuthButton from "@/components/common/GoogleAuthButton";
 import { managerRoutes, patientRoutes, publicRoutes } from "@/configs/Routes";
 import { useAuth } from "@/hooks/useAuth";
 import { AuthService } from "@/services/AuthService";
@@ -20,6 +21,15 @@ export default function RegistroPage() {
   const [confirmaSenha, setConfirmaSenha] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  function handleAuthSuccess(session: Parameters<typeof signIn>[0]) {
+    signIn(session);
+    if (session.user.role === "functional") {
+      router.push(managerRoutes.units);
+    } else {
+      router.push(patientRoutes.profile);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,13 +62,7 @@ export default function RegistroPage() {
         papel: tipo === "gestor" ? "GESTOR" : "PACIENTE",
       });
 
-      signIn(session);
-
-      if (session.user.role === "functional") {
-        router.push(managerRoutes.units);
-      } else {
-        router.push(patientRoutes.profile);
-      }
+      handleAuthSuccess(session);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(
@@ -80,9 +84,14 @@ export default function RegistroPage() {
       <div className="auth-page">
         <div className="auth-split">
           <div className="auth-art">
-            <BrandLink />
             <h2>Comece a cuidar da sua saúde</h2>
-            <div className="illu" aria-hidden="true" />
+            <img
+              className="auth-photo"
+              src="/assets/auth-ilustracao.webp"
+              alt=""
+              width={1438}
+              height={1093}
+            />
           </div>
           <form className="card auth-card" onSubmit={handleSubmit}>
             <BrandLink />
@@ -189,6 +198,14 @@ export default function RegistroPage() {
             >
               {isLoading ? "Criando conta..." : "Criar conta"}
             </button>
+            <div className="auth-or">
+              <span>ou</span>
+            </div>
+            <GoogleAuthButton
+              onSuccess={handleAuthSuccess}
+              onError={(msg) => setError(msg)}
+              disabled={isLoading}
+            />
             <p className="center-note">
               Já tenho conta · <Link href={publicRoutes.login}>Entrar</Link>
             </p>
