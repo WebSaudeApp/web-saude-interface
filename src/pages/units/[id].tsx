@@ -51,12 +51,16 @@ export default function UnidadeDetalhePage({
     () => (initialUnit ? fromApiEstabelecimento(initialUnit) : undefined),
     [initialUnit],
   );
+  // The unit the server fetched is shown as is. The browser only asks for it
+  // when the server could not (SWR is off while `initial` exists), so no older
+  // copy in the SWR cache can win over the fresh one.
   const {
-    data: unidade,
+    data: fetched,
     error,
     isLoading,
     mutate,
-  } = useUnidade(unitNotFound ? undefined : id || undefined, initial);
+  } = useUnidade(unitNotFound || initial ? undefined : id || undefined);
+  const unidade = initial ?? fetched;
 
   if (isLoading || (!unidade && !error && !unitNotFound && id)) {
     return (
