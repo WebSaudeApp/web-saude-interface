@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useDismiss } from "@/hooks/useDismiss";
 
 export type SelectOption = {
   value: string;
@@ -37,20 +38,8 @@ export default function Select({
   );
   const selected = options[selectedIndex];
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    function handlePointerDown(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    }
-    // pointerdown covers mouse, touch and pen, so tapping elsewhere on a
-    // phone closes the menu at once.
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [open]);
+  // Escape is handled on the button (handleKeyDown), with the listbox rules.
+  useDismiss(open, rootRef, () => setOpen(false));
 
   // Keeps the highlighted option visible in long menus (the 27 states).
   useEffect(() => {

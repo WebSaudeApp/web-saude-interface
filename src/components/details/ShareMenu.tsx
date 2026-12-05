@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { useDismiss } from "@/hooks/useDismiss";
 import { alertService } from "@/services/AlertService";
 
 type ShareMenuProps = {
@@ -58,27 +59,7 @@ export default function ShareMenu({ name }: ShareMenuProps) {
   const popoverId = useId();
   const text = `${name} — Web Saúde`;
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    function handlePointerDown(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
+  useDismiss(open, rootRef, () => setOpen(false), { escape: true });
 
   async function handleClick() {
     if (open) {
