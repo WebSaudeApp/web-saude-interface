@@ -16,3 +16,13 @@ services:
       - "127.0.0.1:3000:3000"
     env_file:
       - .env.production
+    networks:
+      - default
+      - web-saude-api
+
+networks:
+  # Rede criada pelo compose da API. Com ela, o front chama a API pelo
+  # nome do conteiner (http://web-saude-api:4000), sem passar pelo Nginx.
+  web-saude-api:
+    external: true
+    name: web-saude-api_default
