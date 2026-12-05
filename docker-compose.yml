@@ -1,0 +1,18 @@
+# Use sempre com: docker compose --env-file .env.production <comando>
+# O --env-file e o que preenche os ${...} abaixo durante o build.
+services:
+  web-saude:
+    build:
+      context: .
+      args:
+        WEB_SAUDE_API_URL: ${WEB_SAUDE_API_URL:?defina WEB_SAUDE_API_URL no .env.production}
+        NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:?defina NEXT_PUBLIC_APP_NAME no .env.production}
+        NEXT_PUBLIC_MAPBOX_TOKEN: ${NEXT_PUBLIC_MAPBOX_TOKEN:?defina NEXT_PUBLIC_MAPBOX_TOKEN no .env.production}
+    image: web-saude:latest
+    container_name: web-saude
+    restart: unless-stopped
+    # So acessivel de dentro da VPS; o Nginx fara a ponte com a internet.
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - .env.production
